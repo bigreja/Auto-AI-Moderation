@@ -38,6 +38,12 @@ class UserTrustScore
         $score     = max(0, min(100, $score));
 
         $user->moderation_trust_score = $score;
+
+        // Let registration perform the first save and dispatch its lifecycle events.
+        if (! $user->exists) {
+            return $score;
+        }
+
         if (method_exists($user, 'saveQuietly')) {
             $user->saveQuietly();
         } else {
